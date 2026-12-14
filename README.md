@@ -3,9 +3,10 @@
 Turns a history topic into a narrated, captioned 1080p YouTube video, in English and Hindi, with a thumbnail, title, description and chapters. Faceless, up to 10 minutes, built to stay within about ₹550 a month.
 
 ```
-topic ─► script (LLM, JSON scenes) ─► you review ─► voice (Azure TTS)
-      ─► pictures (Wikimedia Commons) + drawn cards (title, fact, timeline, quote)
-      ─► ffmpeg render (pan/zoom, fades, burned-in captions, loudness)
+topic ─► script (LLM, JSON scenes) ─► you review ─► voice (Azure TTS or free Kokoro)
+      ─► pictures (Wikimedia Commons, a new one every ~7 s) + animated cards over blurred pictures
+      ─► frame-by-frame render (smooth pan/zoom, dissolves, text that fades in)
+      ─► ffmpeg (burned-in captions, levelled sound, optional music)
       ─► thumbnail + metadata ─► you watch ─► upload as private (YouTube API)
 ```
 
@@ -16,6 +17,7 @@ Needs Node 20 or newer, ffmpeg, and the Noto fonts (Ubuntu: `sudo apt install ff
 ```
 npm install
 node src/cli.mjs demo        # offline test, no keys: robot voice, text cards only
+VOICE_PROVIDER=kokoro VISUALS_PROVIDER=wikimedia node src/cli.mjs demo   # same, with a natural free voice and real pictures
 ```
 
 The demo writes `videos/iron-pillar-of-delhi/en/` and `.../hi/`.
@@ -37,6 +39,16 @@ The demo writes `videos/iron-pillar-of-delhi/en/` and `.../hi/`.
 | `GEMINI_API_KEY` + `LLM_MODEL` | Script writing (or `LLM_PROVIDER=anthropic` with `ANTHROPIC_API_KEY`) | Gemini free tier, or a few rupees per script |
 | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | Voice (en-IN-NeerjaNeural, hi-IN-SwaraNeural; change in `config/channel.json`) | Free tier: 0.5M characters a month, about 50 ten-minute videos |
 | `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` | Upload. Run `node --env-file=.env src/cli.mjs auth` once on your own computer to get the refresh token | Free (default quota allows 100 uploads a day) |
+
+### Voices
+
+- `azure` (default for real videos): Microsoft's Indian English and Hindi voices. Best Hindi quality; needs the free Azure key.
+- `kokoro`: free open-weight voice that runs on your CPU, no key. Very natural in English, decent in Hindi. Install with `pip install torch --index-url https://download.pytorch.org/whl/cpu` then `pip install -r requirements-voice.txt`. Voices are set under `voice.kokoro` in `config/channel.json`.
+- `espeak`: robotic, only for testing that the pipeline runs.
+
+### Background music
+
+Put a track you're allowed to use (for example from the YouTube Audio Library) in the repo and set `music.file` in `config/channel.json`. It loops quietly under the narration (`music.volume`, default 0.12).
 
 Wikimedia Commons needs no key. Only pictures marked public domain, CC0, CC BY or CC BY-SA are used, and each is credited in the description automatically.
 

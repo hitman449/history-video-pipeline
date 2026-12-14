@@ -1,6 +1,9 @@
 {
   "niche": "history",
-  "languages": ["en", "hi"],
+  "languages": [
+    "en",
+    "hi"
+  ],
   "targetMinutes": 8,
   "maxMinutes": 10,
   "llm": {
@@ -13,16 +16,39 @@
     "voices": {
       "en": "en-IN-NeerjaNeural",
       "hi": "hi-IN-SwaraNeural"
+    },
+    "kokoro": {
+      "en": {
+        "lang": "a",
+        "voice": "af_heart",
+        "speed": 1.0
+      },
+      "hi": {
+        "lang": "h",
+        "voice": "hf_alpha",
+        "speed": 1.0
+      }
     }
   },
   "visuals": {
     "provider": "wikimedia",
     "userAgent": "history-video-pipeline/0.1 (personal project)"
   },
-  "video": { "width": 1920, "height": 1080, "fps": 30 },
-  "review": { "script": true, "video": true },
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "review": {
+    "script": true,
+    "video": true
+  },
   "youtube": {
     "categoryId": "27",
     "privacyStatus": "private"
+  },
+  "music": {
+    "file": "",
+    "volume": 0.12
   }
 }

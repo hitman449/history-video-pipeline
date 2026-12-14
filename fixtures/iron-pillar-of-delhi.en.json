@@ -2,27 +2,53 @@
   "title": "The 1,600-Year-Old Iron Pillar That Barely Rusts",
   "thumbnailText": "1,600 Years. No Rust.",
   "description": "In Delhi's Qutb complex stands an iron pillar from the Gupta age that has survived centuries of monsoons with almost no rust. Who made it, how did it reach Delhi, and why does it resist corrosion?",
-  "tags": ["Iron Pillar of Delhi", "Gupta Empire", "Chandragupta II", "ancient India", "Indian history", "metallurgy", "Qutb Minar", "Mehrauli", "history explained"],
+  "tags": [
+    "Iron Pillar of Delhi",
+    "Gupta Empire",
+    "Chandragupta II",
+    "ancient India",
+    "Indian history",
+    "metallurgy",
+    "Qutb Minar",
+    "Mehrauli",
+    "history explained"
+  ],
   "scenes": [
     {
       "chapter": "Intro",
       "narration": "In a courtyard in south Delhi stands a pillar of iron more than sixteen hundred years old. It has faced monsoon after monsoon, and yet it has barely rusted. How did ancient smiths pull this off?",
-      "visual": { "kind": "title", "text": "The Iron Pillar That Refuses to Rust" }
+      "visual": {
+        "kind": "title",
+        "text": "The Iron Pillar That Refuses to Rust",
+        "query": "Iron pillar of Delhi"
+      }
     },
     {
       "chapter": "Intro",
       "narration": "The pillar is about seven metres tall and weighs roughly six tonnes. It was not cast in a mould. It was forged, by hammering many pieces of hot wrought iron together.",
-      "visual": { "kind": "fact", "text": "About 7 metres tall · roughly 6 tonnes · forged, not cast" }
+      "visual": {
+        "kind": "fact",
+        "text": "About 7 metres tall · roughly 6 tonnes · forged, not cast",
+        "query": "Iron pillar Mehrauli"
+      }
     },
     {
       "chapter": "Where it came from",
       "narration": "Today it stands in the Qutb complex in Mehrauli. But it was probably not made there. Many historians think it first stood somewhere else, possibly at Udayagiri in central India, and was moved to Delhi centuries later.",
-      "visual": { "kind": "image", "query": "Iron pillar of Delhi", "label": "Qutb complex, Mehrauli, Delhi" }
+      "visual": {
+        "kind": "image",
+        "query": "Iron pillar of Delhi",
+        "label": "Qutb complex, Mehrauli, Delhi"
+      }
     },
     {
       "chapter": "Where it came from",
       "narration": "A Sanskrit inscription on the pillar praises a king called Chandra. Most scholars identify him with Chandragupta the Second of the Gupta dynasty, who ruled around four hundred CE.",
-      "visual": { "kind": "image", "query": "Iron pillar Delhi inscription", "label": "Sanskrit inscription in Gupta script" }
+      "visual": {
+        "kind": "image",
+        "query": "Iron pillar Delhi inscription",
+        "label": "Sanskrit inscription in Gupta script"
+      }
     },
     {
       "chapter": "Where it came from",
@@ -31,27 +57,52 @@
         "kind": "timeline",
         "text": "A pillar on the move",
         "items": [
-          { "when": "c. 400 CE", "what": "Made in the Gupta era" },
-          { "when": "c. 11th century", "what": "Probably moved to Delhi (debated)" },
-          { "when": "1190s onward", "what": "Qutb complex built around it" },
-          { "when": "Early 2000s", "what": "Metallurgists explain its rust resistance" }
-        ]
+          {
+            "when": "c. 400 CE",
+            "what": "Made in the Gupta era"
+          },
+          {
+            "when": "c. 11th century",
+            "what": "Probably moved to Delhi (debated)"
+          },
+          {
+            "when": "1190s onward",
+            "what": "Qutb complex built around it"
+          },
+          {
+            "when": "Early 2000s",
+            "what": "Metallurgists explain its rust resistance"
+          }
+        ],
+        "query": "Qutb Minar complex"
       }
     },
     {
       "chapter": "Why it doesn't rust",
       "narration": "So why so little rust? The iron has an unusually high amount of phosphorus and almost no sulphur. Over time this helped a thin, tight protective film form on the surface, which slows further corrosion. Delhi's fairly dry air helps too.",
-      "visual": { "kind": "fact", "text": "High phosphorus + a thin protective film = very slow rusting" }
+      "visual": {
+        "kind": "fact",
+        "text": "High phosphorus + a thin protective film = very slow rusting",
+        "query": "Iron pillar of Delhi closeup"
+      }
     },
     {
       "chapter": "Today",
       "narration": "For years, visitors tried to wrap their arms around it behind their backs for good luck, polishing and wearing down its lower part. Today a fence keeps it safe.",
-      "visual": { "kind": "image", "query": "Qutb Minar iron pillar fence", "label": "The pillar beside the Qutb Minar" }
+      "visual": {
+        "kind": "image",
+        "query": "Qutb Minar iron pillar fence",
+        "label": "The pillar beside the Qutb Minar"
+      }
     },
     {
       "chapter": "Today",
       "narration": "A sixteen-hundred-year-old object, still standing in the open air. That is the skill of ancient India's metalworkers. Which piece of history should we explore next?",
-      "visual": { "kind": "title", "text": "Ancient metallurgy, still standing" }
+      "visual": {
+        "kind": "title",
+        "text": "Ancient metallurgy, still standing",
+        "query": "Qutb Minar"
+      }
     }
   ]
 }

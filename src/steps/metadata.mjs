@@ -42,7 +42,7 @@ export async function makeMetadata({ dir, script, timings, visuals }) {
   await writeJson(path.join(dir, 'metadata.json'), meta);
   await writeFile(path.join(dir, 'description.txt'), meta.description + '\n');
 
-  const firstPicture = visuals.frames.find((f) => f.image)?.image ?? null;
+  const firstPicture = visuals.scenes.find((s) => s.shots.length)?.shots[0] ?? visuals.scenes.find((s) => s.backdrop)?.backdrop ?? null;
   const thumb = path.join(dir, 'thumbnail.jpg');
   await drawThumbnail({ text: script.thumbnailText || script.title, lang: script.language, backgroundPath: firstPicture, out: thumb });
   log(`title, description and thumbnail saved (${chapters.length} chapters)`);

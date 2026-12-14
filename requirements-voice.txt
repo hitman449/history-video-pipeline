@@ -1,0 +1,5 @@
+# Free Kokoro voice. Install CPU-only torch first, which is far smaller:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements-voice.txt
+kokoro>=0.9.4
+soundfile

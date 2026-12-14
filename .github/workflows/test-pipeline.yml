@@ -1,26 +1,61 @@
 name: Test pipeline
 
-# Runs the offline demo, but with real pictures from Wikimedia Commons.
-# Needs no keys. Start it from the Actions tab ("Run workflow").
+# Runs the demo script with the free Kokoro voice and real pictures from
+# Wikimedia Commons. Needs no keys. Start it from the Actions tab ("Run workflow").
 on: workflow_dispatch
+
+permissions:
+  contents: write # only to save preview stills to the test-previews branch
 
 jobs:
   demo:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - name: Install ffmpeg, test voice and fonts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install ffmpeg and fonts
         run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng fonts-noto-core
+      - name: Cache the voice model and Python packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/huggingface
+          key: kokoro-${{ hashFiles('requirements-voice.txt') }}
+      - name: Install the Kokoro voice
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-voice.txt
       - run: npm ci
       - name: Make the English and Hindi test videos
         run: node src/cli.mjs demo
         env:
+          VOICE_PROVIDER: kokoro
           VISUALS_PROVIDER: wikimedia
+      - name: Make preview stills
+        run: |
+          mkdir -p previews
+          for dir in videos/*/*/; do
+            lang=$(basename "$dir")
+            ffmpeg -loglevel error -y -i "$dir/video.mp4" -vf "fps=1/5,scale=384:-1,tile=5x5" -frames:v 1 "previews/sheet-$lang.jpg"
+            cp "$dir/thumbnail.jpg" "previews/thumbnail-$lang.jpg"
+            cp "$dir/visuals.json" "previews/visuals-$lang.json"
+            ffprobe -v error -show_entries format=duration -of csv=p=0 "$dir/video.mp4" > "previews/duration-$lang.txt"
+          done
+      - name: Save preview stills to the test-previews branch
+        run: |
+          cd previews
+          git init -q -b test-previews
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Preview stills from run ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" test-previews
       - uses: actions/upload-artifact@v4
         with:
           name: test-videos

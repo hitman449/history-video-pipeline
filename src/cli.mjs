@@ -23,7 +23,7 @@ const HELP = `History video pipeline
   node src/cli.mjs demo
       Offline test: built-in script, robot voice, text cards. No keys needed.
 
-Overrides: LLM_PROVIDER=gemini|anthropic|fixture, LLM_MODEL, VOICE_PROVIDER=azure|espeak,
+Overrides: LLM_PROVIDER=gemini|anthropic|fixture, LLM_MODEL, VOICE_PROVIDER=azure|kokoro|espeak,
 VISUALS_PROVIDER=wikimedia|cards, VIDEOS_DIR. Keys go in .env (see .env.example).`;
 
 const { positionals, values } = parseArgs({
@@ -52,7 +52,7 @@ async function build(slug, lang) {
   if (!script.approved) throw new Error(`Review ${path.join(dir, 'script.json')} first, then run: approve ${slug} ${lang} script`);
   log(`building ${slug} (${lang})`);
   const voice = await makeVoice({ dir, script, config });
-  const visuals = await makeVisuals({ dir, script, config });
+  const visuals = await makeVisuals({ dir, script, config, voice });
   const timings = await renderVideo({ dir, script, config, voice, visuals });
   await makeMetadata({ dir, script, timings, visuals });
   log(`done. Watch ${path.join(dir, 'video.mp4')}${config.review.video ? `, then run: approve ${slug} ${lang} video` : ''}`);

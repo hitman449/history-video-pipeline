@@ -1,7 +1,6 @@
 import path from 'node:path';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { writeJson, log } from '../lib/util.mjs';
-import { drawScene } from '../lib/cards.mjs';
 
 const COMMONS_API = 'https://commons.wikimedia.org/w/api.php';
 // Licences that allow reuse in a monetised video, with credit where needed.
@@ -11,89 +10,124 @@ function stripHtml(s = '') {
   return s.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 }
 
-/**
- * Find one reusable picture on Wikimedia Commons.
- * Returns { file, credit } or null.
- */
-async function findCommonsImage(query, { userAgent, destBase, used }) {
+// Pictures that are rarely what a history video wants.
+const SKIP_TITLE = /\b(logo|icon|signature|flag of|coat of arms|stamp|qr code|screenshot|svg)\b/i;
+
+/** Search Commons once and return usable candidates, best match first. */
+async function searchCommons(query, userAgent) {
   const params = new URLSearchParams({
     action: 'query',
     format: 'json',
     generator: 'search',
     gsrsearch: `${query} filetype:bitmap`,
     gsrnamespace: '6',
-    gsrlimit: '12',
+    gsrlimit: '30',
     prop: 'imageinfo',
     iiprop: 'url|extmetadata|mime|size',
-    iiurlwidth: '2400',
+    iiurlwidth: '2560',
+    iiurlheight: '1600',
     origin: '*',
   });
   const res = await fetch(`${COMMONS_API}?${params}`, { headers: { 'User-Agent': userAgent } });
   if (!res.ok) throw new Error(`Commons search failed: ${res.status}`);
   const data = await res.json();
   const pages = Object.values(data.query?.pages ?? {}).sort((a, b) => a.index - b.index);
+  const out = [];
   for (const page of pages) {
     const info = page.imageinfo?.[0];
     if (!info || !/image\/(jpeg|png)/.test(info.mime)) continue;
-    if (info.width < 1000 || used.has(page.title)) continue;
-    const meta = info.extmetadata ?? {};
-    const licence = stripHtml(meta.LicenseShortName?.value);
+    if (SKIP_TITLE.test(page.title)) continue;
+    const aspect = info.width / info.height;
+    if (aspect < 0.45 || aspect > 3.2) continue;
+    const licence = stripHtml(info.extmetadata?.LicenseShortName?.value);
     if (!OK_LICENCE.test(licence)) continue;
-    const url = info.thumburl || info.url;
-    const img = await fetch(url, { headers: { 'User-Agent': userAgent } });
-    if (!img.ok) continue;
-    const ext = info.mime === 'image/png' ? 'png' : 'jpg';
-    const file = `${destBase}.${ext}`;
-    await writeFile(file, Buffer.from(await img.arrayBuffer()));
-    used.add(page.title);
-    return {
-      file,
-      credit: {
-        title: page.title.replace(/^File:/, ''),
-        author: stripHtml(meta.Artist?.value) || 'Unknown',
-        licence,
-        page: info.descriptionurl,
-      },
-    };
+    out.push({ page, info, licence, sharp: info.width >= 1600 && info.height >= 900 });
   }
-  return null;
+  // Sharp pictures first, keeping search order within each group.
+  return [...out.filter((c) => c.sharp), ...out.filter((c) => !c.sharp && c.info.width >= 1000)];
 }
 
-/** Produce one PNG frame per scene, plus credits for any downloaded pictures. */
-export async function makeVisuals({ dir, script, config, provider }) {
+async function download(candidate, destBase, userAgent) {
+  const { page, info, licence } = candidate;
+  const img = await fetch(info.thumburl || info.url, { headers: { 'User-Agent': userAgent } });
+  if (!img.ok) return null;
+  const file = `${destBase}.${info.mime === 'image/png' ? 'png' : 'jpg'}`;
+  await writeFile(file, Buffer.from(await img.arrayBuffer()));
+  return {
+    file,
+    title: page.title,
+    credit: {
+      title: page.title.replace(/^File:/, ''),
+      author: stripHtml(info.extmetadata?.Artist?.value) || 'Unknown',
+      licence,
+      page: info.descriptionurl,
+    },
+  };
+}
+
+/**
+ * Find up to `count` reusable pictures for a query. Pictures already used in this
+ * video are skipped unless `allowReuse` (used for blurred card backgrounds).
+ */
+async function findCommonsImages(query, count, { userAgent, destBase, used, allowReuse = false }) {
+  const found = [];
+  for (const c of await searchCommons(query, userAgent)) {
+    if (found.length >= count) break;
+    if (used.has(c.page.title) && !allowReuse) continue;
+    const got = await download(c, `${destBase}-${found.length + 1}`, userAgent);
+    if (!got) continue;
+    used.add(got.title);
+    found.push(got);
+  }
+  return found;
+}
+
+/** Seconds a single picture stays on screen before the next one dissolves in. */
+const SECONDS_PER_PICTURE = 7;
+
+/**
+ * Choose pictures for every scene. Picture scenes get one picture every few
+ * seconds; text cards get a blurred picture behind them.
+ * Writes visuals.json: { scenes: [{ kind, shots: [file], backdrop }], credits }.
+ */
+export async function makeVisuals({ dir, script, config, voice, provider }) {
   provider ??= process.env.VISUALS_PROVIDER || config.visuals.provider;
-  const { width, height } = config.video;
   await mkdir(path.join(dir, 'images'), { recursive: true });
-  await mkdir(path.join(dir, 'frames'), { recursive: true });
+  const userAgent = config.visuals.userAgent;
   const used = new Set();
-  const frames = [];
   const credits = [];
+  const scenes = [];
   let missing = 0;
+  let pictures = 0;
   for (const [i, scene] of script.scenes.entries()) {
     const n = String(i + 1).padStart(2, '0');
-    let imagePath = null;
-    if (scene.visual.kind === 'image' && provider === 'wikimedia') {
+    const { kind, query } = scene.visual;
+    const seconds = voice?.[i]?.duration ?? 20;
+    const entry = { kind, shots: [], backdrop: null };
+    if (provider === 'wikimedia' && query) {
       try {
-        const found = await findCommonsImage(scene.visual.query, {
-          userAgent: config.visuals.userAgent,
-          destBase: path.join(dir, 'images', `scene-${n}`),
-          used,
-        });
-        if (found) {
-          imagePath = found.file;
-          credits.push(found.credit);
+        if (kind === 'image') {
+          const want = Math.max(1, Math.min(5, Math.round(seconds / SECONDS_PER_PICTURE)));
+          const found = await findCommonsImages(query, want, { userAgent, destBase: path.join(dir, 'images', `scene-${n}`), used });
+          entry.shots = found.map((f) => f.file);
+          credits.push(...found.map((f) => f.credit));
+        } else {
+          const [found] = await findCommonsImages(query, 1, { userAgent, destBase: path.join(dir, 'images', `scene-${n}-bg`), used, allowReuse: true });
+          if (found) {
+            entry.backdrop = found.file;
+            if (!credits.some((c) => c.title === found.credit.title)) credits.push(found.credit);
+          }
         }
       } catch (err) {
         log(`scene ${n}: picture search failed (${err.message.split('\n')[0]})`);
       }
     }
-    if (scene.visual.kind === 'image' && !imagePath) missing++;
-    const png = await drawScene(scene.visual, { lang: script.language, width, height, imagePath, chapter: scene.chapter });
-    const frame = path.join(dir, 'frames', `scene-${n}.png`);
-    await writeFile(frame, png);
-    frames.push({ frame, image: imagePath, kind: scene.visual.kind });
+    if (kind === 'image' && !entry.shots.length) missing++;
+    pictures += entry.shots.length + (entry.backdrop ? 1 : 0);
+    log(`scene ${n} (${kind}): ${entry.shots.length} pictures${entry.backdrop ? ', 1 background' : ''}`);
+    scenes.push(entry);
   }
-  await writeJson(path.join(dir, 'visuals.json'), { provider, frames, credits, missingImages: missing });
-  log(`visuals done: ${frames.length} frames, ${credits.length} pictures${missing ? `, ${missing} image scenes used text cards instead` : ''}`);
-  return { frames, credits };
+  await writeJson(path.join(dir, 'visuals.json'), { provider, scenes, credits, missingImages: missing });
+  log(`visuals done: ${scenes.length} scenes, ${pictures} pictures${missing ? `, ${missing} picture scenes fell back to text cards` : ''}`);
+  return { scenes, credits };
 }

@@ -82,94 +82,221 @@ function rule(ctx, cx, y, width) {
   ctx.fillRect(cx - width / 2, y, width, 4);
 }
 
-/** Draw one scene's still frame. Returns a PNG buffer. */
-export async function drawScene(visual, { lang, width, height, imagePath, chapter }) {
-  registerFonts();
-  const canvas = createCanvas(width, height);
-  const ctx = canvas.getContext('2d');
-  const cx = width / 2;
-  background(ctx, width, height);
+// ---------------------------------------------------------------------------
+// Moving-picture building blocks. Every layer is a full-frame canvas that the
+// renderer moves, fades and stacks frame by frame.
 
-  if (visual.kind === 'image' && imagePath) {
+/** Size of a picture "plate". Bigger than the video so pans and zooms stay sharp. */
+export const PLATE = { width: 2560, height: 1440 };
+
+function blankLayer(width, height) {
+  const canvas = createCanvas(width, height);
+  return { canvas, ctx: canvas.getContext('2d') };
+}
+
+function coverDraw(ctx, img, w, h) {
+  const scale = Math.max(w / img.width, h / img.height);
+  ctx.drawImage(img, (w - img.width * scale) / 2, (h - img.height * scale) / 2, img.width * scale, img.height * scale);
+}
+
+/**
+ * A picture ready to move. Wide pictures fill the plate. Tall or square ones are
+ * shown whole, over a blurred, darkened copy of themselves, so nothing is cropped
+ * away and nothing is stretched.
+ */
+export async function makePlate(imagePath) {
+  const { width: W, height: H } = PLATE;
+  const img = await loadImage(imagePath);
+  const { canvas, ctx } = blankLayer(W, H);
+  const aspect = img.width / img.height;
+  if (aspect >= 1.45) {
+    coverDraw(ctx, img, W, H);
+    return canvas;
+  }
+  ctx.filter = 'blur(40px) brightness(0.45)';
+  coverDraw(ctx, img, W * 1.1, H * 1.1);
+  ctx.filter = 'none';
+  const h = H * 0.9;
+  const w = Math.min(h * aspect, W * 0.8);
+  const hh = w / aspect;
+  ctx.shadowColor = 'rgba(0,0,0,0.6)';
+  ctx.shadowBlur = 50;
+  ctx.drawImage(img, (W - w) / 2, (H - hh) / 2, w, hh);
+  ctx.shadowBlur = 0;
+  return canvas;
+}
+
+/** Background for text cards: a blurred, dark, warm-tinted picture, or the plain gradient. */
+export async function makeBackdrop(imagePath) {
+  const { width: W, height: H } = PLATE;
+  const { canvas, ctx } = blankLayer(W, H);
+  background(ctx, W, H);
+  if (imagePath) {
     const img = await loadImage(imagePath);
-    // Cover-crop the photo to fill the frame.
-    const scale = Math.max(width / img.width, height / img.height);
-    const w = img.width * scale;
-    const h = img.height * scale;
-    ctx.drawImage(img, (width - w) / 2, (height - h) / 2, w, h);
-    if (visual.label) {
-      ctx.font = font(lang, 'bold', 40);
-      const pad = 28;
-      const tw = ctx.measureText(visual.label).width;
-      ctx.fillStyle = 'rgba(13,11,8,0.72)';
-      ctx.fillRect(60, 60, tw + pad * 2, 76);
-      ctx.fillStyle = THEME.accent;
-      ctx.fillRect(60, 60, 6, 76);
-      ctx.fillStyle = THEME.ink;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(visual.label, 60 + pad, 98);
-    }
-  } else if (visual.kind === 'timeline') {
-    const items = visual.items.slice(0, 5);
-    ctx.font = font(lang, 'heading', 64);
-    ctx.fillStyle = THEME.ink;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(visual.text || chapter || '', cx, 190);
+    ctx.filter = 'blur(18px) brightness(0.32) saturate(0.7)';
+    coverDraw(ctx, img, W, H);
+    ctx.filter = 'none';
+    ctx.fillStyle = 'rgba(40,28,10,0.25)';
+    ctx.fillRect(0, 0, W, H);
+  }
+  return canvas;
+}
+
+/** Darkened edges, drawn over every frame. */
+export function makeVignette(width, height) {
+  const { canvas, ctx } = blankLayer(width, height);
+  const v = ctx.createRadialGradient(width / 2, height / 2, height * 0.35, width / 2, height / 2, height * 1.0);
+  v.addColorStop(0, 'rgba(0,0,0,0)');
+  v.addColorStop(1, 'rgba(0,0,0,0.55)');
+  ctx.fillStyle = v;
+  ctx.fillRect(0, 0, width, height);
+  return canvas;
+}
+
+/** Place label shown over a picture, bottom left. */
+export function labelLayer(label, { lang, width, height }) {
+  registerFonts();
+  const { canvas, ctx } = blankLayer(width, height);
+  ctx.font = font(lang, 'bold', 40);
+  const pad = 30;
+  const tw = ctx.measureText(label).width;
+  const boxH = 78;
+  const x = 70;
+  const y = 70;
+  ctx.fillStyle = 'rgba(13,11,8,0.7)';
+  ctx.fillRect(x, y, tw + pad * 2, boxH);
+  ctx.fillStyle = THEME.accent;
+  ctx.fillRect(x, y, 6, boxH);
+  ctx.fillStyle = THEME.ink;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, x + pad, y + boxH / 2 + 2);
+  return canvas;
+}
+
+function shadowText(ctx) {
+  ctx.shadowColor = 'rgba(0,0,0,0.75)';
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 3;
+}
+
+/**
+ * Text for a card scene, split into layers that appear one after another.
+ * Returns [{ canvas, delay }] with delay in seconds from the start of the scene.
+ */
+export function cardLayers(visual, { lang, width, height, chapter }) {
+  registerFonts();
+  const cx = width / 2;
+  const layers = [];
+  const add = (delay, draw) => {
+    const { canvas, ctx } = blankLayer(width, height);
+    shadowText(ctx);
+    draw(ctx);
+    layers.push({ canvas, delay });
+  };
+
+  if (visual.kind === 'timeline') {
+    const items = (visual.items ?? []).slice(0, 5);
     const left = 300;
     const right = width - 300;
-    const y = height / 2 + 20;
-    ctx.fillStyle = THEME.muted;
-    ctx.fillRect(left, y - 2, right - left, 4);
+    const y = height / 2 + 30;
     const step = items.length > 1 ? (right - left) / (items.length - 1) : 0;
+    add(0.2, (ctx) => {
+      ctx.font = font(lang, 'heading', 64);
+      ctx.fillStyle = THEME.ink;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(visual.text || chapter || '', cx, 200);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(243,234,216,0.45)';
+      ctx.fillRect(left, y - 2, right - left, 4);
+    });
     items.forEach((it, i) => {
       const x = items.length > 1 ? left + i * step : cx;
-      ctx.beginPath();
-      ctx.arc(x, y, 18, 0, Math.PI * 2);
-      ctx.fillStyle = THEME.accent;
-      ctx.fill();
       const colW = Math.min(360, step * 0.95 || 600);
-      ctx.font = font(lang, 'bold', 40);
-      ctx.fillStyle = THEME.accent;
-      drawLines(ctx, wrap(ctx, it.when, colW), x, y - 90, 48);
-      ctx.font = font(lang, 'body', 34);
-      ctx.fillStyle = THEME.ink;
-      drawLines(ctx, wrap(ctx, it.what, colW), x, y + 80, 46);
+      add(0.9 + i * 0.7, (ctx) => {
+        ctx.beginPath();
+        ctx.arc(x, y, 18, 0, Math.PI * 2);
+        ctx.fillStyle = THEME.accent;
+        ctx.fill();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = font(lang, 'bold', 40);
+        drawLines(ctx, wrap(ctx, it.when, colW), x, y - 90, 48);
+        ctx.font = font(lang, 'body', 34);
+        ctx.fillStyle = THEME.ink;
+        drawLines(ctx, wrap(ctx, it.what, colW), x, y + 80, 46);
+      });
     });
   } else if (visual.kind === 'quote') {
-    ctx.font = font('en', 'heading', 220);
-    ctx.fillStyle = THEME.accent;
-    ctx.textAlign = 'center';
-    ctx.fillText('“', cx, 330);
-    const h = centeredBlock(ctx, visual.text, { lang, role: 'heading', size: 68, maxWidth: width * 0.72, cx, cy: height / 2, color: THEME.ink });
-    if (visual.source) {
-      ctx.font = font(lang, 'body', 40);
-      ctx.fillStyle = THEME.muted;
-      ctx.fillText(`— ${visual.source}`, cx, height / 2 + h / 2 + 70);
-    }
-  } else if (visual.kind === 'title') {
-    if (chapter) {
-      ctx.font = font(lang, 'bold', 36);
+    let blockH = 0;
+    add(0.2, (ctx) => {
+      ctx.font = font('en', 'heading', 220);
       ctx.fillStyle = THEME.accent;
       ctx.textAlign = 'center';
-      ctx.fillText(chapter.toUpperCase(), cx, height / 2 - 170);
+      ctx.fillText('“', cx, 330);
+    });
+    add(0.5, (ctx) => {
+      blockH = centeredBlock(ctx, visual.text, { lang, role: 'heading', size: 68, maxWidth: width * 0.72, cx, cy: height / 2, color: THEME.ink });
+    });
+    if (visual.source) {
+      add(1.4, (ctx) => {
+        ctx.font = font(lang, 'body', 40);
+        ctx.fillStyle = THEME.muted;
+        ctx.textAlign = 'center';
+        ctx.fillText(`— ${visual.source}`, cx, height / 2 + blockH / 2 + 70);
+      });
     }
-    const h = centeredBlock(ctx, visual.text, { lang, role: 'heading', size: 104, maxWidth: width * 0.8, cx, cy: height / 2, color: THEME.ink });
-    rule(ctx, cx, height / 2 + h / 2 + 30, 220);
+  } else if (visual.kind === 'title') {
+    let blockH = 0;
+    if (chapter) {
+      add(0.2, (ctx) => {
+        ctx.font = font(lang, 'bold', 36);
+        ctx.fillStyle = THEME.accent;
+        ctx.textAlign = 'center';
+        ctx.fillText(lang === 'hi' ? chapter : chapter.toUpperCase(), cx, height / 2 - 170);
+      });
+    }
+    add(0.5, (ctx) => {
+      blockH = centeredBlock(ctx, visual.text, { lang, role: 'heading', size: 104, maxWidth: width * 0.8, cx, cy: height / 2, color: THEME.ink });
+    });
+    add(1.1, (ctx) => {
+      ctx.shadowBlur = 0;
+      rule(ctx, cx, height / 2 + blockH / 2 + 30, 220);
+    });
   } else {
-    // "fact" cards, and image scenes whose picture could not be found.
+    // "fact" cards, and picture scenes whose picture could not be found.
     const text = visual.text || visual.label || visual.query || '';
     if (chapter) {
-      ctx.font = font(lang, 'bold', 34);
-      ctx.fillStyle = THEME.muted;
-      ctx.textAlign = 'center';
-      ctx.fillText(chapter, cx, 170);
+      add(0.2, (ctx) => {
+        ctx.font = font(lang, 'bold', 34);
+        ctx.fillStyle = THEME.muted;
+        ctx.textAlign = 'center';
+        ctx.fillText(chapter, cx, 170);
+      });
     }
-    rule(ctx, cx, height / 2 - 170, 120);
-    centeredBlock(ctx, text, { lang, role: 'heading', size: 88, maxWidth: width * 0.78, cx, cy: height / 2, color: THEME.ink });
+    add(0.4, (ctx) => {
+      ctx.shadowBlur = 0;
+      rule(ctx, cx, height / 2 - 170, 120);
+    });
+    // Facts written as "a · b · c" or "a + b = c" reveal part by part.
+    const parts = text.split(/\s+·\s+/);
+    if (parts.length > 1 && parts.length <= 4) {
+      const size = 76;
+      const lh = size * 1.5;
+      const top = height / 2 - ((parts.length - 1) * lh) / 2 + 20;
+      parts.forEach((p, i) => {
+        add(0.7 + i * 0.8, (ctx) => {
+          centeredBlock(ctx, p, { lang, role: 'heading', size, maxWidth: width * 0.8, cx, cy: top + i * lh, color: i === 0 ? THEME.accent : THEME.ink });
+        });
+      });
+    } else {
+      add(0.7, (ctx) => {
+        centeredBlock(ctx, text, { lang, role: 'heading', size: 88, maxWidth: width * 0.78, cx, cy: height / 2, color: THEME.ink });
+      });
+    }
   }
-  return canvas.toBuffer('image/png');
+  return layers;
 }
 
 /** 1280x720 thumbnail: background picture or card, dark gradient, big text. */

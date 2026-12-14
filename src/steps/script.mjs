@@ -33,7 +33,7 @@ Return only JSON matching this shape:
       "narration": "what the voice says",
       "visual": {
         "kind": "one of title | image | fact | timeline | quote",
-        "query": "for image: an English search phrase for a public-domain photo, painting, map or artefact on Wikimedia Commons",
+        "query": "always: an English search phrase for a public-domain photo, painting, map or artefact on Wikimedia Commons. Image scenes show several pictures from it; other scenes show it blurred behind the text",
         "label": "for image: short on-screen caption such as a place or date",
         "text": "for title, fact and quote: the on-screen text (short)",
         "source": "for quote: who said or wrote it",
