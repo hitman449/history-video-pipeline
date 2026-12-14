@@ -13,6 +13,31 @@ function stripHtml(s = '') {
 // Pictures that are rarely what a history video wants.
 const SKIP_TITLE = /\b(logo|icon|signature|flag of|coat of arms|stamp|qr code|screenshot|svg)\b/i;
 
+/** Fetch with up to three tries, waiting longer each time (Commons sometimes says "slow down"). */
+async function fetchRetry(url, userAgent) {
+  let last;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await new Promise((r) => setTimeout(r, 1500 * attempt));
+    try {
+      last = await fetch(url, { headers: { 'User-Agent': userAgent } });
+      if (last.ok || (last.status < 500 && last.status !== 429)) return last;
+    } catch (err) {
+      last = null;
+      if (attempt === 2) throw err;
+    }
+  }
+  return last;
+}
+
+/** "Qutb Minar iron pillar fence" -> itself, then "Qutb Minar iron pillar", then "Qutb Minar iron". */
+function widerQueries(query, fallback) {
+  const words = query.trim().split(/\s+/);
+  const out = [];
+  for (let n = words.length; n >= Math.min(2, words.length); n--) out.push(words.slice(0, n).join(' '));
+  if (fallback && !out.includes(fallback)) out.push(fallback);
+  return out;
+}
+
 /** Search Commons once and return usable candidates, best match first. */
 async function searchCommons(query, userAgent) {
   const params = new URLSearchParams({
@@ -28,7 +53,7 @@ async function searchCommons(query, userAgent) {
     iiurlheight: '1600',
     origin: '*',
   });
-  const res = await fetch(`${COMMONS_API}?${params}`, { headers: { 'User-Agent': userAgent } });
+  const res = await fetchRetry(`${COMMONS_API}?${params}`, userAgent);
   if (!res.ok) throw new Error(`Commons search failed: ${res.status}`);
   const data = await res.json();
   const pages = Object.values(data.query?.pages ?? {}).sort((a, b) => a.index - b.index);
@@ -49,8 +74,8 @@ async function searchCommons(query, userAgent) {
 
 async function download(candidate, destBase, userAgent) {
   const { page, info, licence } = candidate;
-  const img = await fetch(info.thumburl || info.url, { headers: { 'User-Agent': userAgent } });
-  if (!img.ok) return null;
+  const img = await fetchRetry(info.thumburl || info.url, userAgent).catch(() => null);
+  if (!img?.ok) return null;
   const file = `${destBase}.${info.mime === 'image/png' ? 'png' : 'jpg'}`;
   await writeFile(file, Buffer.from(await img.arrayBuffer()));
   return {
@@ -69,15 +94,19 @@ async function download(candidate, destBase, userAgent) {
  * Find up to `count` reusable pictures for a query. Pictures already used in this
  * video are skipped unless `allowReuse` (used for blurred card backgrounds).
  */
-async function findCommonsImages(query, count, { userAgent, destBase, used, allowReuse = false }) {
+async function findCommonsImages(query, count, { userAgent, destBase, used, allowReuse = false, fallback }) {
   const found = [];
-  for (const c of await searchCommons(query, userAgent)) {
+  for (const q of widerQueries(query, fallback)) {
+    for (const c of await searchCommons(q, userAgent)) {
+      if (found.length >= count) return found;
+      if (found.some((f) => f.title === c.page.title)) continue;
+      if (used.has(c.page.title) && !allowReuse) continue;
+      const got = await download(c, `${destBase}-${found.length + 1}`, userAgent);
+      if (!got) continue;
+      used.add(got.title);
+      found.push(got);
+    }
     if (found.length >= count) break;
-    if (used.has(c.page.title) && !allowReuse) continue;
-    const got = await download(c, `${destBase}-${found.length + 1}`, userAgent);
-    if (!got) continue;
-    used.add(got.title);
-    found.push(got);
   }
   return found;
 }
@@ -99,6 +128,9 @@ export async function makeVisuals({ dir, script, config, voice, provider }) {
   const scenes = [];
   let missing = 0;
   let pictures = 0;
+  // The first picture search in the script stands for the whole topic; scenes
+  // whose own search finds nothing fall back to it.
+  const topicQuery = script.scenes.find((s) => s.visual.kind === 'image' && s.visual.query)?.visual.query;
   for (const [i, scene] of script.scenes.entries()) {
     const n = String(i + 1).padStart(2, '0');
     const { kind, query } = scene.visual;
@@ -108,11 +140,12 @@ export async function makeVisuals({ dir, script, config, voice, provider }) {
       try {
         if (kind === 'image') {
           const want = Math.max(1, Math.min(5, Math.round(seconds / SECONDS_PER_PICTURE)));
-          const found = await findCommonsImages(query, want, { userAgent, destBase: path.join(dir, 'images', `scene-${n}`), used });
+          const found = await findCommonsImages(query, want, { userAgent, destBase: path.join(dir, 'images', `scene-${n}`), used, fallback: topicQuery });
           entry.shots = found.map((f) => f.file);
           credits.push(...found.map((f) => f.credit));
-        } else {
-          const [found] = await findCommonsImages(query, 1, { userAgent, destBase: path.join(dir, 'images', `scene-${n}-bg`), used, allowReuse: true });
+        }
+        if (!entry.shots.length) {
+          const [found] = await findCommonsImages(query, 1, { userAgent, destBase: path.join(dir, 'images', `scene-${n}-bg`), used, allowReuse: true, fallback: topicQuery });
           if (found) {
             entry.backdrop = found.file;
             if (!credits.some((c) => c.title === found.credit.title)) credits.push(found.credit);
