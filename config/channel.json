@@ -1,0 +1,28 @@
+{
+  "niche": "history",
+  "languages": ["en", "hi"],
+  "targetMinutes": 8,
+  "maxMinutes": 10,
+  "llm": {
+    "provider": "gemini",
+    "model": ""
+  },
+  "voice": {
+    "provider": "azure",
+    "azureRegion": "centralindia",
+    "voices": {
+      "en": "en-IN-NeerjaNeural",
+      "hi": "hi-IN-SwaraNeural"
+    }
+  },
+  "visuals": {
+    "provider": "wikimedia",
+    "userAgent": "history-video-pipeline/0.1 (personal project)"
+  },
+  "video": { "width": 1920, "height": 1080, "fps": 30 },
+  "review": { "script": true, "video": true },
+  "youtube": {
+    "categoryId": "27",
+    "privacyStatus": "private"
+  }
+}

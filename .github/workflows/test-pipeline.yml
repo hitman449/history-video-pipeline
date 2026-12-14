@@ -1,0 +1,31 @@
+name: Test pipeline
+
+# Runs the offline demo, but with real pictures from Wikimedia Commons.
+# Needs no keys. Start it from the Actions tab ("Run workflow").
+on: workflow_dispatch
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install ffmpeg, test voice and fonts
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng fonts-noto-core
+      - run: npm ci
+      - name: Make the English and Hindi test videos
+        run: node src/cli.mjs demo
+        env:
+          VISUALS_PROVIDER: wikimedia
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-videos
+          path: |
+            videos/**/video.mp4
+            videos/**/thumbnail.jpg
+            videos/**/description.txt
+          retention-days: 7

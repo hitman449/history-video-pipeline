@@ -1,0 +1,17 @@
+{
+  "name": "history-video-pipeline",
+  "version": "0.1.0",
+  "description": "Turns a history topic into a narrated, captioned YouTube video in English and Hindi",
+  "main": "src/cli.mjs",
+  "scripts": {
+    "cli": "node src/cli.mjs",
+    "test": "node src/cli.mjs demo"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "googleapis": "^191.0.0"
+  },
+  "type": "module",
+  "private": true
+}
