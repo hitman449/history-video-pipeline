@@ -20,7 +20,8 @@
       "visual": {
         "kind": "title",
         "text": "वह लौह स्तंभ जिसमें ज़ंग नहीं लगता",
-        "query": "Iron pillar of Delhi"
+        "query": "Iron pillar of Delhi",
+        "clipQuery": "monsoon rain"
       }
     },
     {
@@ -29,7 +30,8 @@
       "visual": {
         "kind": "fact",
         "text": "लगभग 7 मीटर ऊँचा · करीब 6 टन · ढाला नहीं, पीटकर बनाया",
-        "query": "Iron pillar Mehrauli"
+        "query": "Iron pillar Mehrauli",
+        "clipQuery": "blacksmith forging iron"
       }
     },
     {
@@ -38,7 +40,8 @@
       "visual": {
         "kind": "image",
         "query": "Iron pillar of Delhi",
-        "label": "क़ुतुब परिसर, महरौली, दिल्ली"
+        "label": "क़ुतुब परिसर, महरौली, दिल्ली",
+        "clipQuery": "ancient stone ruins"
       }
     },
     {
@@ -83,7 +86,8 @@
       "visual": {
         "kind": "fact",
         "text": "ज़्यादा फ़ॉस्फ़ोरस + पतली सुरक्षा परत = बहुत धीमा ज़ंग",
-        "query": "Iron pillar of Delhi closeup"
+        "query": "Iron pillar of Delhi closeup",
+        "clipQuery": "rusty iron closeup"
       }
     },
     {
@@ -92,7 +96,8 @@
       "visual": {
         "kind": "image",
         "query": "Qutb Minar iron pillar fence",
-        "label": "क़ुतुब मीनार के पास लौह स्तंभ"
+        "label": "क़ुतुब मीनार के पास लौह स्तंभ",
+        "clipQuery": "crowd tourists monument"
       }
     },
     {
@@ -101,7 +106,8 @@
       "visual": {
         "kind": "title",
         "text": "प्राचीन धातुविज्ञान, आज भी खड़ा",
-        "query": "Qutb Minar"
+        "query": "Qutb Minar",
+        "clipQuery": "sunset ancient monument"
       }
     }
   ]

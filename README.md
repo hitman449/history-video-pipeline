@@ -37,18 +37,24 @@ The demo writes `videos/iron-pillar-of-delhi/en/` and `.../hi/`.
 | Variable | Used for | Cost |
 |---|---|---|
 | `GEMINI_API_KEY` + `LLM_MODEL` | Script writing (or `LLM_PROVIDER=anthropic` with `ANTHROPIC_API_KEY`) | Gemini free tier, or a few rupees per script |
-| `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | Voice (en-IN-NeerjaNeural, hi-IN-SwaraNeural; change in `config/channel.json`) | Free tier: 0.5M characters a month, about 50 ten-minute videos |
+| `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | Voice (en-IN-NeerjaNeural, hi-IN-SwaraNeural; change in `config/channel.json`) and word timings for the word-by-word captions | Free tier: 0.5M characters a month, about 50 ten-minute videos |
+| `PEXELS_API_KEY` | Short stock video clips (rain, ruins, fire...) mixed in with the historical pictures, and moving backgrounds behind text | Free (200 searches an hour) |
 | `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` | Upload. Run `node --env-file=.env src/cli.mjs auth` once on your own computer to get the refresh token | Free (default quota allows 100 uploads a day) |
 
 ### Voices
 
+- `auto`: Azure when `AZURE_SPEECH_KEY` is set, otherwise Kokoro.
 - `azure` (default for real videos): Microsoft's Indian English and Hindi voices. Best Hindi quality; needs the free Azure key.
 - `kokoro`: free open-weight voice that runs on your CPU, no key. Very natural in English, decent in Hindi. Install with `pip install torch --index-url https://download.pytorch.org/whl/cpu` then `pip install -r requirements-voice.txt`. Voices are set under `voice.kokoro` in `config/channel.json`.
 - `espeak`: robotic, only for testing that the pipeline runs.
 
 ### Background music
 
-Put a track you're allowed to use (for example from the YouTube Audio Library) in the repo and set `music.file` in `config/channel.json`. It loops quietly under the narration (`music.volume`, default 0.12).
+Put tracks you're allowed to use (for example from the YouTube Audio Library) in `music/`. Each video picks one by its title, loops it under the narration, and dips it whenever the voice speaks (`music.volume` in `config/channel.json`, default 0.25). Keep the repository private if you add tracks.
+
+### Captions
+
+Captions are burned in and the word being spoken turns gold. Set `captions.highlight` to `false` for plain captions.
 
 Wikimedia Commons needs no key. Only pictures marked public domain, CC0, CC BY or CC BY-SA are used, and each is credited in the description automatically.
 

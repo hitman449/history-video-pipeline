@@ -32,7 +32,8 @@
   },
   "visuals": {
     "provider": "wikimedia",
-    "userAgent": "history-video-pipeline/0.1 (personal project)"
+    "userAgent": "history-video-pipeline/0.1 (personal project)",
+    "clips": true
   },
   "video": {
     "width": 1920,
@@ -48,7 +49,10 @@
     "privacyStatus": "private"
   },
   "music": {
-    "file": "",
-    "volume": 0.12
+    "folder": "music",
+    "volume": 0.25
+  },
+  "captions": {
+    "highlight": true
   }
 }

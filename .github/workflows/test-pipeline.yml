@@ -1,7 +1,9 @@
 name: Test pipeline
 
-# Runs the demo script with the free Kokoro voice and real pictures from
-# Wikimedia Commons. Needs no keys. Start it from the Actions tab ("Run workflow").
+# Runs the demo script with real pictures from Wikimedia Commons. Start it from
+# the Actions tab ("Run workflow"). Optional repository secrets make it better:
+#   AZURE_SPEECH_KEY (+ AZURE_SPEECH_REGION) -> Azure voice instead of free Kokoro
+#   PEXELS_API_KEY -> free stock video clips mixed in with the pictures
 on: workflow_dispatch
 
 permissions:
@@ -11,6 +13,10 @@ jobs:
   demo:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+      AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,13 +29,15 @@ jobs:
       - name: Install ffmpeg and fonts
         run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng fonts-noto-core
       - name: Cache the voice model and Python packages
+        if: env.AZURE_SPEECH_KEY == ''
         uses: actions/cache@v4
         with:
           path: |
             ~/.cache/pip
             ~/.cache/huggingface
           key: kokoro-${{ hashFiles('requirements-voice.txt') }}
-      - name: Install the Kokoro voice
+      - name: Install the free Kokoro voice (only when there's no Azure key)
+        if: env.AZURE_SPEECH_KEY == ''
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements-voice.txt
@@ -37,7 +45,7 @@ jobs:
       - name: Make the English and Hindi test videos
         run: node src/cli.mjs demo
         env:
-          VOICE_PROVIDER: kokoro
+          VOICE_PROVIDER: auto
           VISUALS_PROVIDER: wikimedia
       - name: Make preview stills
         run: |
@@ -47,6 +55,7 @@ jobs:
             ffmpeg -loglevel error -y -i "$dir/video.mp4" -vf "fps=1/5,scale=384:-1,tile=5x5" -frames:v 1 "previews/sheet-$lang.jpg"
             cp "$dir/thumbnail.jpg" "previews/thumbnail-$lang.jpg"
             cp "$dir/visuals.json" "previews/visuals-$lang.json"
+            cp "$dir/voice.json" "previews/voice-$lang.json"
             ffprobe -v error -show_entries format=duration -of csv=p=0 "$dir/video.mp4" > "previews/duration-$lang.txt"
           done
       - name: Save preview stills to the test-previews branch

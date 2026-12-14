@@ -34,6 +34,7 @@ Return only JSON matching this shape:
       "visual": {
         "kind": "one of title | image | fact | timeline | quote",
         "query": "always: an English search phrase for a public-domain photo, painting, map or artefact on Wikimedia Commons. Image scenes show several pictures from it; other scenes show it blurred behind the text",
+        "clipQuery": "optional: 2-4 English words for a generic stock video clip that sets the mood (e.g. monsoon rain, blacksmith forging, desert caravan, candle in the dark). Never a specific person or event",
         "label": "for image: short on-screen caption such as a place or date",
         "text": "for title, fact and quote: the on-screen text (short)",
         "source": "for quote: who said or wrote it",

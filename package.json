@@ -10,7 +10,8 @@
   "license": "UNLICENSED",
   "dependencies": {
     "@napi-rs/canvas": "^1.2.1",
-    "googleapis": "^191.0.0"
+    "googleapis": "^191.0.0",
+    "microsoft-cognitiveservices-speech-sdk": "^1.53.0"
   },
   "type": "module",
   "private": true

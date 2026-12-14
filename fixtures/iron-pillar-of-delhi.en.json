@@ -20,7 +20,8 @@
       "visual": {
         "kind": "title",
         "text": "The Iron Pillar That Refuses to Rust",
-        "query": "Iron pillar of Delhi"
+        "query": "Iron pillar of Delhi",
+        "clipQuery": "monsoon rain"
       }
     },
     {
@@ -29,7 +30,8 @@
       "visual": {
         "kind": "fact",
         "text": "About 7 metres tall · roughly 6 tonnes · forged, not cast",
-        "query": "Iron pillar Mehrauli"
+        "query": "Iron pillar Mehrauli",
+        "clipQuery": "blacksmith forging iron"
       }
     },
     {
@@ -38,7 +40,8 @@
       "visual": {
         "kind": "image",
         "query": "Iron pillar of Delhi",
-        "label": "Qutb complex, Mehrauli, Delhi"
+        "label": "Qutb complex, Mehrauli, Delhi",
+        "clipQuery": "ancient stone ruins"
       }
     },
     {
@@ -83,7 +86,8 @@
       "visual": {
         "kind": "fact",
         "text": "High phosphorus + a thin protective film = very slow rusting",
-        "query": "Iron pillar of Delhi closeup"
+        "query": "Iron pillar of Delhi closeup",
+        "clipQuery": "rusty iron closeup"
       }
     },
     {
@@ -92,7 +96,8 @@
       "visual": {
         "kind": "image",
         "query": "Qutb Minar iron pillar fence",
-        "label": "The pillar beside the Qutb Minar"
+        "label": "The pillar beside the Qutb Minar",
+        "clipQuery": "crowd tourists monument"
       }
     },
     {
@@ -101,7 +106,8 @@
       "visual": {
         "kind": "title",
         "text": "Ancient metallurgy, still standing",
-        "query": "Qutb Minar"
+        "query": "Qutb Minar",
+        "clipQuery": "sunset ancient monument"
       }
     }
   ]
