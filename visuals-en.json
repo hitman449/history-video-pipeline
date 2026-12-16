@@ -1,0 +1,128 @@
+{
+  "provider": "wikimedia",
+  "scenes": [
+    {
+      "kind": "title",
+      "shots": [],
+      "backdrop": {
+        "type": "image",
+        "file": "/home/runner/work/history-video-pipeline/history-video-pipeline/videos/iron-pillar-of-delhi/en/images/scene-01-bg-1.jpg"
+      }
+    },
+    {
+      "kind": "fact",
+      "shots": [],
+      "backdrop": {
+        "type": "image",
+        "file": "/home/runner/work/history-video-pipeline/history-video-pipeline/videos/iron-pillar-of-delhi/en/images/scene-02-bg-1.jpg"
+      }
+    },
+    {
+      "kind": "image",
+      "shots": [
+        {
+          "type": "image",
+          "file": "/home/runner/work/history-video-pipeline/history-video-pipeline/videos/iron-pillar-of-delhi/en/images/scene-03-1.jpg"
+        },
+        {
+          "type": "image",
+          "file": "/home/runner/work/history-video-pipeline/history-video-pipeline/videos/iron-pillar-of-delhi/en/images/scene-03-2.jpg"
+        }
+      ],
+      "backdrop": null
+    },
+    {
+      "kind": "image",
+      "shots": [
+        {
+          "type": "image",
+          "file": "/home/runner/work/history-video-pipeline/history-video-pipeline/videos/iron-pillar-of-delhi/en/images/scene-04-1.jpg"
+        },
+        {
+          "type": "image",
+          "file": "/home/runner/work/history-video-pipeline/history-video-pipeline/videos/iron-pillar-of-delhi/en/images/scene-04-2.jpg"
+        }
+      ],
+      "backdrop": null
+    },
+    {
+      "kind": "timeline",
+      "shots": [],
+      "backdrop": {
+        "type": "image",
+        "file": "/home/runner/work/history-video-pipeline/history-video-pipeline/videos/iron-pillar-of-delhi/en/images/scene-05-bg-1.jpg"
+      }
+    },
+    {
+      "kind": "fact",
+      "shots": [],
+      "backdrop": {
+        "type": "image",
+        "file": "/home/runner/work/history-video-pipeline/history-video-pipeline/videos/iron-pillar-of-delhi/en/images/scene-06-bg-1.jpg"
+      }
+    },
+    {
+      "kind": "image",
+      "shots": [
+        {
+          "type": "image",
+          "file": "/home/runner/work/history-video-pipeline/history-video-pipeline/videos/iron-pillar-of-delhi/en/images/scene-07-1.jpg"
+        }
+      ],
+      "backdrop": null
+    },
+    {
+      "kind": "title",
+      "shots": [],
+      "backdrop": {
+        "type": "image",
+        "file": "/home/runner/work/history-video-pipeline/history-video-pipeline/videos/iron-pillar-of-delhi/en/images/scene-08-bg-1.jpg"
+      }
+    }
+  ],
+  "credits": [
+    {
+      "title": "Delhi Iron pillar, 2010-09-27.jpg",
+      "author": "Aiwok",
+      "licence": "CC BY-SA 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Delhi_Iron_pillar,_2010-09-27.jpg",
+      "source": "Wikimedia Commons"
+    },
+    {
+      "title": "The Iron pillar of Delhi 01.jpg",
+      "author": "Hridya08",
+      "licence": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:The_Iron_pillar_of_Delhi_01.jpg",
+      "source": "Wikimedia Commons"
+    },
+    {
+      "title": "Iron pillar of Delhi 10.jpg",
+      "author": "Sivvarapu harish",
+      "licence": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Iron_pillar_of_Delhi_10.jpg",
+      "source": "Wikimedia Commons"
+    },
+    {
+      "title": "Iron Pillar - Inscription 03.jpg",
+      "author": "Indrajit Das",
+      "licence": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Iron_Pillar_-_Inscription_03.jpg",
+      "source": "Wikimedia Commons"
+    },
+    {
+      "title": "Iron Pillar 02.jpg",
+      "author": "Indrajit Das",
+      "licence": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Iron_Pillar_02.jpg",
+      "source": "Wikimedia Commons"
+    },
+    {
+      "title": "Qutb Minar with Neem Tree.jpg",
+      "author": "Shikhers",
+      "licence": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Qutb_Minar_with_Neem_Tree.jpg",
+      "source": "Wikimedia Commons"
+    }
+  ],
+  "missingImages": 0
+}

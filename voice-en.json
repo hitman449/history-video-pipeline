@@ -1,0 +1,46 @@
+{
+  "provider": "kokoro",
+  "total": 96.835,
+  "scenes": [
+    {
+      "file": "/home/runner/work/history-video-pipeline/history-video-pipeline/videos/iron-pillar-of-delhi/en/audio/scene-01.wav",
+      "duration": 12.42,
+      "words": null
+    },
+    {
+      "file": "/home/runner/work/history-video-pipeline/history-video-pipeline/videos/iron-pillar-of-delhi/en/audio/scene-02.wav",
+      "duration": 10.72,
+      "words": null
+    },
+    {
+      "file": "/home/runner/work/history-video-pipeline/history-video-pipeline/videos/iron-pillar-of-delhi/en/audio/scene-03.wav",
+      "duration": 14.095,
+      "words": null
+    },
+    {
+      "file": "/home/runner/work/history-video-pipeline/history-video-pipeline/videos/iron-pillar-of-delhi/en/audio/scene-04.wav",
+      "duration": 12.195,
+      "words": null
+    },
+    {
+      "file": "/home/runner/work/history-video-pipeline/history-video-pipeline/videos/iron-pillar-of-delhi/en/audio/scene-05.wav",
+      "duration": 10.795,
+      "words": null
+    },
+    {
+      "file": "/home/runner/work/history-video-pipeline/history-video-pipeline/videos/iron-pillar-of-delhi/en/audio/scene-06.wav",
+      "duration": 15.945,
+      "words": null
+    },
+    {
+      "file": "/home/runner/work/history-video-pipeline/history-video-pipeline/videos/iron-pillar-of-delhi/en/audio/scene-07.wav",
+      "duration": 9.895,
+      "words": null
+    },
+    {
+      "file": "/home/runner/work/history-video-pipeline/history-video-pipeline/videos/iron-pillar-of-delhi/en/audio/scene-08.wav",
+      "duration": 10.77,
+      "words": null
+    }
+  ]
+}
