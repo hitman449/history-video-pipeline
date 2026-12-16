@@ -45,7 +45,7 @@ The demo writes `videos/iron-pillar-of-delhi/en/` and `.../hi/`.
 
 - `auto`: Azure when `AZURE_SPEECH_KEY` is set, otherwise Kokoro.
 - `azure` (default for real videos): Microsoft's Indian English and Hindi voices. Best Hindi quality; needs the free Azure key.
-- `kokoro`: free open-weight voice that runs on your CPU, no key. Very natural in English, decent in Hindi. Install with `pip install torch --index-url https://download.pytorch.org/whl/cpu` then `pip install -r requirements-voice.txt`. Voices are set under `voice.kokoro` in `config/channel.json`.
+- `kokoro`: free open-weight voice that runs on your CPU, no key. Very natural in English, decent in Hindi. Install with `pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu` then `pip install -r requirements-voice.txt`. Voices are set under `voice.kokoro` in `config/channel.json`.
 - `espeak`: robotic, only for testing that the pipeline runs.
 
 ### Background music

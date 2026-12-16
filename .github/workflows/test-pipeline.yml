@@ -39,7 +39,7 @@ jobs:
       - name: Install the free Kokoro voice (only when there's no Azure key)
         if: env.AZURE_SPEECH_KEY == ''
         run: |
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements-voice.txt
       - run: npm ci
       - name: Make the English and Hindi test videos
